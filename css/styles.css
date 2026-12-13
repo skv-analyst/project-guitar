@@ -49,7 +49,7 @@ header {
 }
 .logo-name { font-weight: 800; font-size: 17px; letter-spacing: -0.01em; }
 
-.tabs { display: flex; gap: 4px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; }
 .tab {
   padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
   color: var(--muted); background: transparent; border: 1px solid transparent; white-space: nowrap;
@@ -363,6 +363,27 @@ main.screens {
 .seq-option:last-child { border-bottom: none; }
 .seq-option:hover { background: var(--card2); }
 .seq-option .seq-name { font-size: 13px; font-weight: 700; }
+
+/* ---------- Барабаны ---------- */
+
+.drums-title { margin: 0; font-size: 17px; font-weight: 800; }
+.drums-guide { margin: 8px 0 14px; font-size: 14px; line-height: 1.5; }
+.drums-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 16px; font-size: 13px; }
+.drums-legend > span { display: flex; align-items: center; gap: 6px; }
+.drums-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 10px; }
+.drum-exercise { padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
+.drum-exercise h2 { margin: 0; font-size: 14px; }
+.drum-timing { margin: 5px 0 10px; font-size: 13px; line-height: 1.4; }
+.drum-pattern { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.drum-group { flex-wrap: nowrap; }
+.drum-left { color: var(--relminor); }
+.drum-accent { background: var(--accent-dark); color: var(--accent-contrast); }
+
+@media (max-width: 480px) {
+  .tabs .tab { padding-inline: 8px; }
+  .drums-panel { padding: 12px; }
+  .drum-exercise { padding: 10px; }
+}
 
 /* ---------- История ---------- */
 
