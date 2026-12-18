@@ -21,7 +21,6 @@
     <nav class="tabs" role="tablist">
       <button class="tab active" data-screen="rhythm" role="tab" aria-selected="true">Метроном</button>
       <button class="tab" data-screen="fretboard" role="tab" aria-selected="false">Гриф</button>
-      <button class="tab" id="drumsTab" data-screen="drums" role="tab" aria-selected="false" aria-controls="screen-drums">Барабаны</button>
       <button class="tab" data-screen="history" role="tab" aria-selected="false">История</button>
     </nav>
   </header>
@@ -52,10 +51,20 @@
             </div>
           </div>
 
-          <div class="panel panel-grow">
-            <div class="bar-table" id="barTable">
-              <div class="hl-layer" id="hlLayer"></div>
+          <div class="panel panel-grow interval-panel">
+            <div id="intervalSignal" class="interval-signal" aria-hidden="true"></div>
+            <div class="interval-controls">
+              <div class="interval-setting" role="group" aria-labelledby="intervalLabel">
+                <span id="intervalLabel">Интервал</span>
+                <div class="interval-duration">
+                  <button type="button" class="bpm-btn" id="intervalDecrease" aria-label="Уменьшить интервал на 5 секунд">−</button>
+                  <output id="intervalDuration" class="mono" aria-labelledby="intervalLabel">1:00</output>
+                  <button type="button" class="bpm-btn" id="intervalIncrease" aria-label="Увеличить интервал на 5 секунд">+</button>
+                </div>
+              </div>
+              <button type="button" class="start-btn" id="intervalToggle">Старт таймера</button>
             </div>
+            <span id="intervalAnnouncement" class="visually-hidden" role="status"></span>
           </div>
         </div>
 
@@ -135,19 +144,6 @@
 
     </section>
 
-    <section id="screen-drums" class="screen" role="tabpanel" aria-labelledby="drumsTab">
-      <div class="panel drums-panel">
-        <h1 class="drums-title">Парадидлы</h1>
-        <p class="drums-guide">Запусти метроном в режиме 4/4 и вернись сюда. Играй по 3 или 4 равных удара на клик, как указано в упражнении.</p>
-        <div class="drums-legend">
-          <span><span class="seq-cube" aria-hidden="true">R</span> правая рука</span>
-          <span><span class="seq-cube drum-left" aria-hidden="true">L</span> левая рука</span>
-          <span><span class="seq-cube drum-accent" aria-hidden="true">R</span> акцент</span>
-        </div>
-        <div class="drums-grid" id="drumsGrid"></div>
-      </div>
-    </section>
-
     <section id="screen-history" class="screen">
       <div class="panel">
         <div class="history-head">
@@ -182,7 +178,7 @@
 <script src="js/history-screen.js"></script>
 <script src="js/session-screen.js"></script>
 <script src="js/fretboard-screen.js"></script>
-<script src="js/drums-screen.js"></script>
+<script src="js/interval-timer.js"></script>
 <script src="js/app.js"></script>
 <script>
   if ("serviceWorker" in navigator) {

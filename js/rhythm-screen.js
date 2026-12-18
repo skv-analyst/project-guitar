@@ -1,11 +1,9 @@
 /*
- * Экран "Метроном" — метроном + сетка такта из 16 ячеек (16-я длительность —
- * минимальная единица), на которой подсвечиваются доли в такт кликам.
+ * Звуковой метроном.
  *
  * Такт всегда 4 доли; переключатель "signature" — это не размер такта,
  * а разрешение клика метронома внутри доли: 4/4 = клик на каждую долю,
  * 4/8 = клик на каждую восьмую, 4/16 = клик на каждую шестнадцатую.
- * Подсветка закрашивает те ячейки сетки, что приходятся на текущий клик.
  *
  * Метроном намеренно продолжает играть при переключении вкладок (как и
  * раньше) — экраны скрываются через CSS display:none, а не удаляются из
@@ -18,25 +16,6 @@
   var startBtn = document.getElementById("startBtn");
   var tapBtn = document.getElementById("tapBtn");
   var accentSwitchEl = document.getElementById("accentSwitch");
-  var hlLayerEl = document.getElementById("hlLayer");
-  var barTableEl = document.getElementById("barTable");
-
-  function renderBar() {
-    hlLayerEl.innerHTML = "";
-    for (var s = 0; s < 16; s++) {
-      var slot = document.createElement("div");
-      slot.className = "hl-slot";
-      hlLayerEl.appendChild(slot);
-    }
-
-    barTableEl.querySelectorAll(".beat-divider").forEach(function (el) { el.remove(); });
-    [4, 8, 12].forEach(function (s) {
-      var div = document.createElement("div");
-      div.className = "beat-divider";
-      div.style.left = (s / 16 * 100) + "%";
-      barTableEl.appendChild(div);
-    });
-  }
 
   // ---------- metronome state ----------
   var bpm = 70;
@@ -47,13 +26,13 @@
   var schedulerTimer = null;
   var accentFirst = true;
   var signature = "4/4";
-  var SLOTS_PER_BEAT = { "4/4": 1, "4/8": 2, "4/16": 4 };
+  var CLICKS_PER_BEAT = { "4/4": 1, "4/8": 2, "4/16": 4 };
 
   var LOOKAHEAD = 25;
   var SCHEDULE_AHEAD = 0.1;
 
-  function totalClicks() { return 4 * SLOTS_PER_BEAT[signature]; }
-  function secondsPerClick() { return (60 / bpm) / SLOTS_PER_BEAT[signature]; }
+  function totalClicks() { return 4 * CLICKS_PER_BEAT[signature]; }
+  function secondsPerClick() { return (60 / bpm) / CLICKS_PER_BEAT[signature]; }
 
   function ensureAudio() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -75,33 +54,11 @@
     while (nextNoteTime < audioCtx.currentTime + SCHEDULE_AHEAD) {
       var isAccent = accentFirst && currentClick === 0;
       playClick(nextNoteTime, isAccent);
-      var clickIndex = currentClick;
-      var delay = (nextNoteTime - audioCtx.currentTime) * 1000;
-      setTimeout(function () { highlightClick(clickIndex); }, Math.max(0, delay));
 
       nextNoteTime += secondsPerClick();
       currentClick = (currentClick + 1) % totalClicks();
     }
     schedulerTimer = setTimeout(scheduler, LOOKAHEAD);
-  }
-
-  function highlightClick(clickIndex) {
-    var slotsPerBeat = SLOTS_PER_BEAT[signature];
-    var span = 4 / slotsPerBeat;
-    var firstGlobalSlot = clickIndex * span;
-
-    var slots = hlLayerEl.querySelectorAll(".hl-slot");
-    slots.forEach(function (s) { s.classList.remove("active"); });
-    for (var s = firstGlobalSlot; s < firstGlobalSlot + span; s++) {
-      if (slots[s]) slots[s].classList.add("active");
-    }
-
-    bpmValueEl.classList.add("pulse");
-    setTimeout(function () { bpmValueEl.classList.remove("pulse"); }, 90);
-  }
-
-  function clearHighlight() {
-    hlLayerEl.querySelectorAll(".hl-slot").forEach(function (s) { s.classList.remove("active"); });
   }
 
   // Секундомер (session-screen.js) по этим событиям считает средний темп
@@ -132,7 +89,6 @@
       startBtn.textContent = "СТАРТ";
       startBtn.classList.remove("playing");
       clearTimeout(schedulerTimer);
-      clearHighlight();
     }
     notifyState();
   }
@@ -163,7 +119,6 @@
         b.classList.toggle("active", b === btn);
       });
       currentClick = 0;
-      clearHighlight();
       localStorage.setItem("gp:signature", signature);
     });
   });
@@ -181,7 +136,7 @@
   setBpm(isNaN(savedBpm) ? bpm : savedBpm);
 
   var savedSignature = localStorage.getItem("gp:signature");
-  if (savedSignature && SLOTS_PER_BEAT[savedSignature]) {
+  if (savedSignature && CLICKS_PER_BEAT[savedSignature]) {
     signature = savedSignature;
     document.querySelectorAll(".signature-btn").forEach(function (b) {
       b.classList.toggle("active", b.dataset.sig === signature);
@@ -193,6 +148,4 @@
     accentFirst = savedAccent === "1";
     accentSwitchEl.classList.toggle("on", accentFirst);
   }
-
-  renderBar();
 })();
