@@ -49,7 +49,7 @@ header {
 }
 .logo-name { font-weight: 800; font-size: 17px; letter-spacing: -0.01em; }
 
-.tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.tabs { display: flex; gap: 4px; }
 .tab {
   padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
   color: var(--muted); background: transparent; border: 1px solid transparent; white-space: nowrap;
@@ -81,7 +81,7 @@ main.screens {
 
 /* ---------- Метроном ---------- */
 
-/* порядок в разметке: [секундомер, сетка] + метроном — вертикально идут
+/* порядок в разметке: [секундомер, интервалы] + метроном — вертикально идут
    подряд, горизонтально левая колонка / метроном справа */
 .rhythm-layout {
   display: flex;
@@ -147,10 +147,8 @@ main.screens {
 #bpmValue {
   font-size: 76px; font-weight: 700; line-height: 1;
   color: var(--text);
-  transition: opacity 0.1s;
   min-width: 3ch; text-align: center;
 }
-#bpmValue.pulse { opacity: 0.55; }
 .bpm-unit { color: var(--muted); font-size: 15px; }
 
 .bpm-controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; }
@@ -204,33 +202,34 @@ main.screens {
 }
 .switch.on::after { transform: translateX(16px); background: var(--accent-contrast); }
 
-.bar-table {
-  position: relative;
-  background: var(--card2);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  overflow: hidden;
-  min-height: 110px;
+.interval-panel { gap: 12px; }
+.interval-signal {
   flex: 1;
+  min-height: 132px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--bg);
 }
-.hl-layer {
-  position: absolute; inset: 0;
-  display: grid;
-  grid-template-columns: repeat(16, 1fr);
+.interval-signal.sand { background: #EBD9B6; border-color: #EBD9B6; }
+.interval-signal.terracotta { background: var(--accent); border-color: var(--accent); }
+.interval-controls {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px;
 }
-
-/* тонкие линии между 16-ми, жирные между долями — см. .beat-divider */
-.hl-slot {
-  background: transparent;
-  border-right: 1px dashed var(--line);
-  transition: background 0.08s;
+.interval-setting {
+  display: flex; flex-direction: column; gap: 6px;
+  font-size: 13px; font-weight: 700;
 }
-.hl-slot:nth-child(4n) { border-right: none; }
-.hl-slot.active { background: #F6D9CC; }
-
-.beat-divider {
-  position: absolute; top: 0; bottom: 0; width: 1px;
-  background: var(--line); z-index: 2; pointer-events: none;
+.interval-duration { display: flex; align-items: center; gap: 4px; }
+.interval-duration .bpm-btn { width: 44px; height: 44px; border-radius: 12px; }
+.interval-duration .bpm-btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+.interval-duration output { min-width: 5ch; text-align: center; font-size: 16px; }
+.interval-controls .start-btn {
+  flex: 1 0 124px; height: 44px; padding: 0 10px;
+  border-radius: 12px; font-size: 14px; letter-spacing: normal;
+}
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
 }
 
 @media (orientation: landscape) and (min-width: 768px) {
@@ -363,27 +362,6 @@ main.screens {
 .seq-option:last-child { border-bottom: none; }
 .seq-option:hover { background: var(--card2); }
 .seq-option .seq-name { font-size: 13px; font-weight: 700; }
-
-/* ---------- Барабаны ---------- */
-
-.drums-title { margin: 0; font-size: 17px; font-weight: 800; }
-.drums-guide { margin: 8px 0 14px; font-size: 14px; line-height: 1.5; }
-.drums-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 16px; font-size: 13px; }
-.drums-legend > span { display: flex; align-items: center; gap: 6px; }
-.drums-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 10px; }
-.drum-exercise { padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
-.drum-exercise h2 { margin: 0; font-size: 14px; }
-.drum-timing { margin: 5px 0 10px; font-size: 13px; line-height: 1.4; }
-.drum-pattern { display: flex; flex-wrap: wrap; gap: 8px 14px; }
-.drum-group { flex-wrap: nowrap; }
-.drum-left { color: var(--relminor); }
-.drum-accent { background: var(--accent-dark); color: var(--accent-contrast); }
-
-@media (max-width: 480px) {
-  .tabs .tab { padding-inline: 8px; }
-  .drums-panel { padding: 12px; }
-  .drum-exercise { padding: 10px; }
-}
 
 /* ---------- История ---------- */
 
