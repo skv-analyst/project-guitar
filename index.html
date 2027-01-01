@@ -28,57 +28,17 @@
   <main class="screens">
     <section id="screen-rhythm" class="screen active">
       <div class="rhythm-layout">
-
-        <div class="rhythm-col">
-          <div class="panel">
-            <div class="session-display">
-              <div class="session-times">
-                <div class="session-time">
-                  <span class="session-label">Сессия</span>
-                  <span id="sessionTotal" class="session-value mono">0:00:00</span>
-                </div>
-                <div class="session-time">
-                  <span id="stageLabel" class="session-label">Этап</span>
-                  <span id="stageTime" class="session-value mono">00:00</span>
-                </div>
-              </div>
-              <div class="session-controls">
-                <button id="sessionStart" class="start-btn">НАЧАТЬ СЕССИЮ</button>
-                <button id="sessionStage" class="start-btn" hidden>НОВЫЙ ЭТАП</button>
-                <button id="sessionStop" class="session-stop-btn" hidden>СТОП</button>
-              </div>
-              <div id="stageList" class="stage-list"></div>
-            </div>
-          </div>
-
-          <div class="panel panel-grow interval-panel">
-            <div id="intervalSignal" class="interval-signal" aria-hidden="true"></div>
-            <div class="interval-controls">
-              <div class="interval-setting" role="group" aria-labelledby="intervalLabel">
-                <span id="intervalLabel">Интервал</span>
-                <div class="interval-duration">
-                  <button type="button" class="bpm-btn" id="intervalDecrease" aria-label="Уменьшить интервал на 5 секунд">−</button>
-                  <output id="intervalDuration" class="mono" aria-labelledby="intervalLabel">1:00</output>
-                  <button type="button" class="bpm-btn" id="intervalIncrease" aria-label="Увеличить интервал на 5 секунд">+</button>
-                </div>
-              </div>
-              <button type="button" class="start-btn" id="intervalToggle">Старт таймера</button>
-            </div>
-            <span id="intervalAnnouncement" class="visually-hidden" role="status"></span>
-          </div>
-        </div>
-
-        <div class="panel">
+        <div class="panel metronome-panel">
           <div class="bpm-display">
             <div class="bpm-number-row">
               <span id="bpmValue" class="mono">70</span>
               <span class="bpm-unit mono">BPM</span>
             </div>
             <div class="bpm-controls">
-              <button class="bpm-btn mono" data-delta="-5">−5</button>
-              <button class="bpm-btn mono" data-delta="-1">−1</button>
-              <button class="bpm-btn mono" data-delta="1">+1</button>
-              <button class="bpm-btn mono" data-delta="5">+5</button>
+              <button class="step-btn mono" data-delta="-5">−5</button>
+              <button class="step-btn mono" data-delta="-1">−1</button>
+              <button class="step-btn mono" data-delta="1">+1</button>
+              <button class="step-btn mono" data-delta="5">+5</button>
             </div>
             <div class="transport-row">
               <button id="startBtn" class="start-btn">СТАРТ</button>
@@ -89,6 +49,7 @@
               <button class="signature-btn" data-sig="4/8">4/8</button>
               <button class="signature-btn" data-sig="4/16">4/16</button>
             </div>
+            <p id="metronomeStatus" class="metronome-status" role="status" hidden></p>
             <div class="accent-toggle">
               <span>Акцент на 1</span>
               <div id="accentSwitch" class="switch on"></div>
@@ -96,6 +57,42 @@
           </div>
         </div>
 
+        <div class="panel interval-panel">
+          <div id="intervalSignal" class="interval-signal" aria-hidden="true"></div>
+          <div class="interval-controls">
+            <div class="interval-setting" role="group" aria-labelledby="intervalLabel">
+              <span id="intervalLabel">Интервал</span>
+              <div class="interval-duration">
+                <button type="button" class="step-btn" id="intervalDecrease" aria-label="Уменьшить интервал на 5 секунд">−</button>
+                <output id="intervalDuration" class="mono" aria-labelledby="intervalLabel">1:00</output>
+                <button type="button" class="step-btn" id="intervalIncrease" aria-label="Увеличить интервал на 5 секунд">+</button>
+              </div>
+            </div>
+            <button type="button" class="start-btn" id="intervalToggle">Старт таймера</button>
+          </div>
+          <span id="intervalAnnouncement" class="visually-hidden" role="status"></span>
+        </div>
+
+        <div class="panel session-panel">
+          <div class="session-display">
+            <div class="session-times">
+              <div class="session-time">
+                <span class="session-label">Сессия</span>
+                <span id="sessionTotal" class="session-value mono">0:00:00</span>
+              </div>
+              <div class="session-time">
+                <span id="stageLabel" class="session-label">Этап</span>
+                <span id="stageTime" class="session-value mono">00:00</span>
+              </div>
+            </div>
+            <div class="session-controls">
+              <button id="sessionStart" class="start-btn">НАЧАТЬ СЕССИЮ</button>
+              <button id="sessionStage" class="start-btn" hidden>НОВЫЙ ЭТАП</button>
+              <button id="sessionStop" class="session-stop-btn" hidden>СТОП</button>
+            </div>
+            <div id="stageList" class="stage-list"></div>
+          </div>
+        </div>
       </div>
     </section>
 

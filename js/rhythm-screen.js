@@ -16,6 +16,7 @@
   var startBtn = document.getElementById("startBtn");
   var tapBtn = document.getElementById("tapBtn");
   var accentSwitchEl = document.getElementById("accentSwitch");
+  var statusEl = document.getElementById("metronomeStatus");
 
   // ---------- metronome state ----------
   var bpm = 70;
@@ -34,8 +35,36 @@
   function totalClicks() { return 4 * CLICKS_PER_BEAT[signature]; }
   function secondsPerClick() { return (60 / bpm) / CLICKS_PER_BEAT[signature]; }
 
-  function ensureAudio() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function setAudioSessionType(type) {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = type;
+    } catch (e) {
+      // Web Audio также работает в браузерах без Audio Session API.
+    }
+  }
+
+  function releaseAudio() {
+    if (audioCtx && audioCtx.state !== "closed") audioCtx.close().catch(function () {});
+    audioCtx = null;
+  }
+
+  function showStatus(message) {
+    statusEl.textContent = message;
+    statusEl.hidden = !message;
+  }
+
+  async function resumeAudio() {
+    var timeout;
+    try {
+      await Promise.race([
+        audioCtx.resume(),
+        new Promise(function (_, reject) {
+          timeout = setTimeout(function () { reject(new Error("AudioContext resume timed out")); }, 2000);
+        })
+      ]);
+    } finally {
+      clearTimeout(timeout);
+    }
   }
 
   function playClick(time, isAccent) {
@@ -69,28 +98,58 @@
   }
 
   function setBpm(value) {
+    if (!Number.isFinite(value)) return;
     bpm = Math.min(240, Math.max(30, value));
     bpmValueEl.textContent = String(bpm);
     localStorage.setItem("gp:bpm", String(bpm));
     notifyState();
   }
 
-  function startStop() {
-    ensureAudio();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    playing = !playing;
+  function setPlaying(active) {
+    playing = active;
+    startBtn.textContent = playing ? "СТОП" : "СТАРТ";
+    startBtn.classList.toggle("playing", playing);
+    if (!playing) {
+      clearTimeout(schedulerTimer);
+      setAudioSessionType("auto");
+    }
+    notifyState();
+  }
+
+  async function startStop() {
+    if (startBtn.disabled) return;
     if (playing) {
-      startBtn.textContent = "СТОП";
-      startBtn.classList.add("playing");
+      setPlaying(false);
+      return;
+    }
+
+    startBtn.disabled = true;
+    showStatus("");
+    try {
+      if (audioCtx && (audioCtx.state === "interrupted" || audioCtx.state === "closed")) releaseAudio();
+      setAudioSessionType("playback");
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        audioCtx.addEventListener("statechange", function (event) {
+          if (event.currentTarget === audioCtx && playing && audioCtx.state !== "running") {
+            setPlaying(false);
+            showStatus("Звук прерван. Нажмите «Старт», чтобы продолжить.");
+          }
+        });
+      }
+      if (audioCtx.state !== "running") await resumeAudio();
+      if (audioCtx.state !== "running") throw new Error("AudioContext is not running");
       currentClick = 0;
       nextNoteTime = audioCtx.currentTime + 0.05;
       scheduler();
-    } else {
-      startBtn.textContent = "СТАРТ";
-      startBtn.classList.remove("playing");
-      clearTimeout(schedulerTimer);
+      setPlaying(true);
+    } catch (e) {
+      setPlaying(false);
+      releaseAudio();
+      showStatus("Звук не запустился. Нажмите «Старт» ещё раз.");
+    } finally {
+      startBtn.disabled = false;
     }
-    notifyState();
   }
 
   var tapTimes = [];
@@ -106,7 +165,7 @@
     }
   }
 
-  document.querySelectorAll(".bpm-btn").forEach(function (btn) {
+  document.querySelectorAll(".bpm-controls [data-delta]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       setBpm(bpm + Number(btn.dataset.delta));
     });
@@ -133,7 +192,7 @@
 
   // Restore last-used settings (persistence, как и раньше у метронома).
   var savedBpm = parseInt(localStorage.getItem("gp:bpm"), 10);
-  setBpm(isNaN(savedBpm) ? bpm : savedBpm);
+  setBpm(Number.isFinite(savedBpm) ? savedBpm : bpm);
 
   var savedSignature = localStorage.getItem("gp:signature");
   if (savedSignature && CLICKS_PER_BEAT[savedSignature]) {
