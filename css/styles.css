@@ -81,15 +81,16 @@ main.screens {
 
 /* ---------- Метроном ---------- */
 
-/* порядок в разметке: [секундомер, интервалы] + метроном — вертикально идут
-   подряд, горизонтально левая колонка / метроном справа */
 .rhythm-layout {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
+  display: grid;
+  grid-template-areas: "session" "interval" "metronome";
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
 }
-.rhythm-col { display: flex; flex-direction: column; }
-.rhythm-layout .panel { display: flex; flex-direction: column; }
+.rhythm-layout .panel { display: flex; flex-direction: column; margin-bottom: 0; }
+.session-panel { grid-area: session; }
+.interval-panel { grid-area: interval; }
+.metronome-panel { grid-area: metronome; }
 
 /* ---------- Секундомер ---------- */
 
@@ -152,13 +153,13 @@ main.screens {
 .bpm-unit { color: var(--muted); font-size: 15px; }
 
 .bpm-controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; }
-.bpm-btn {
+.step-btn {
   height: 52px; border-radius: 14px; border: 1px solid var(--line);
   background: var(--card); color: var(--text);
   font-weight: 700; font-size: 15px;
   transition: transform 0.08s, background 0.15s;
 }
-.bpm-btn:active { transform: scale(0.94); background: var(--card2); }
+.step-btn:active { transform: scale(0.94); background: var(--card2); }
 
 .transport-row { display: flex; gap: 10px; width: 100%; }
 .start-btn {
@@ -186,6 +187,8 @@ main.screens {
   font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 13px;
 }
 .signature-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.metronome-status { margin: 0; font-size: 13px; color: var(--accent-dark); text-align: center; }
 
 .accent-toggle {
   display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--muted); width: 100%;
@@ -220,8 +223,8 @@ main.screens {
   font-size: 13px; font-weight: 700;
 }
 .interval-duration { display: flex; align-items: center; gap: 4px; }
-.interval-duration .bpm-btn { width: 44px; height: 44px; border-radius: 12px; }
-.interval-duration .bpm-btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+.interval-duration .step-btn { width: 44px; height: 44px; border-radius: 12px; }
+.interval-duration .step-btn:disabled { opacity: 0.45; cursor: default; transform: none; }
 .interval-duration output { min-width: 5ch; text-align: center; font-size: 16px; }
 .interval-controls .start-btn {
   flex: 1 0 124px; height: 44px; padding: 0 10px;
@@ -234,14 +237,11 @@ main.screens {
 
 @media (orientation: landscape) and (min-width: 768px) {
   .rhythm-layout {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "session metronome" "interval metronome";
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
     gap: 20px;
-    align-items: stretch;
   }
-  .rhythm-col { gap: 20px; }
-  .rhythm-layout .panel { margin-bottom: 0; }
-  .rhythm-col .panel-grow { flex: 1; }
 }
 
 /* ---------- Гриф: блок 1 — тональность/режим/ступени ---------- */
@@ -388,3 +388,39 @@ main.screens {
 .history-table td { padding: 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .history-table tbody tr:last-child td { border-bottom: none; }
 .history-empty { color: var(--muted); font-size: 14px; text-align: center; padding: 24px 12px 8px; }
+
+@media (max-width: 600px) {
+  header {
+    padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));
+    gap: 8px;
+  }
+  .logo-badge { width: 28px; height: 28px; }
+  .tabs { flex-wrap: wrap; }
+  .tab { min-height: 44px; padding-inline: 12px; }
+  main.screens {
+    padding: 12px calc(12px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  }
+  .panel { padding: 12px; border-radius: 16px; margin-bottom: 12px; }
+
+  .rhythm-layout { grid-template-areas: "metronome" "interval" "session"; gap: 10px; }
+  .session-display, .bpm-display { padding: 0; border: 0; background: transparent; gap: 8px; }
+  .session-times { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .session-value { font-size: clamp(24px, 7.5vw, 36px); }
+  .session-controls .start-btn, .session-stop-btn { height: 44px; font-size: 14px; }
+  #bpmValue { font-size: 48px; }
+  .bpm-controls, .transport-row { gap: 6px; }
+  .bpm-controls .step-btn, .transport-row .start-btn, .tap-btn, .signature-btn { height: 44px; }
+  .interval-panel, .interval-controls { gap: 8px; }
+  .interval-signal { min-height: 76px; border-radius: 12px; }
+
+  .control-row { flex-direction: column; align-items: stretch; gap: 8px; }
+  .pill-toggle { align-self: flex-start; }
+  #keyRow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  #degreeMiniRow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .degree-mini { padding-inline: 1px; }
+  .degree-mini .name { font-size: 10px; }
+  .seq-dropdown-toggle { min-height: 46px; height: auto; padding: 8px; gap: 6px; }
+  .seq-dropdown-toggle .seq-name { flex: 0 1 auto; min-width: 0; }
+  .seq-option { padding-inline: 8px; }
+  .history-table th, .history-table td { padding-inline: 8px; }
+}
